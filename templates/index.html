@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainfall Prediction</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    color: #F1F5F9;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(135deg, #101B32, #26334D);
+    transition: background 1s ease;
+}
+
+body.rainy {
+    background: linear-gradient(135deg, #080F1D, #172A43);
+}
+
+body.sunny {
+    background: linear-gradient(135deg, #101B32, #26334D);
+}
+
+/* FULL PAGE WEATHER BACKGROUND */
+
+.weather-background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* BACKGROUND RAIN */
+
+.background-drop {
+    position: absolute;
+    top: -40px;
+    width: 2px;
+    height: 22px;
+    background: linear-gradient(
+        transparent,
+        #7DD3FC,
+        #BAE6FD
+    );
+    border-radius: 50%;
+    opacity: 0.65;
+    animation: backgroundRain linear infinite;
+}
+
+@keyframes backgroundRain {
+    from {
+        transform: translateY(-30px);
+    }
+    to {
+        transform: translateY(110vh);
+    }
+}
+
+/* BACKGROUND CLOUDS */
+
+.background-cloud {
+    position: absolute;
+    font-size: 75px;
+    opacity: 0.18;
+    animation: cloudDrift 25s linear infinite alternate;
+}
+
+@keyframes cloudDrift {
+    from {
+        transform: translateX(-30px);
+    }
+    to {
+        transform: translateX(100px);
+    }
+}
+
+/* BACKGROUND SUN */
+
+.background-sun {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: #FBBF24;
+    opacity: 0.16;
+    filter: blur(3px);
+    top: 12%;
+    right: 12%;
+    box-shadow: 0 0 100px 35px #FBBF2440;
+    animation: sunGlow 4s infinite alternate;
+}
+
+@keyframes sunGlow {
+    from { opacity: 0.12; }
+    to { opacity: 0.25; }
+}
+
+/* LIGHTNING FLASH */
+
+.lightning-flash {
+    position: fixed;
+    inset: 0;
+    background: #CBD5E1;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    animation: lightning 7s infinite;
+}
+
+@keyframes lightning {
+    0%, 94%, 96%, 100% { opacity: 0; }
+    94.5% { opacity: 0.12; }
+    95% { opacity: 0; }
+    95.5% { opacity: 0.2; }
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    width: 90%;
+    max-width: 850px;
+    margin: auto;
+    padding: 35px 0;
+    position: relative;
+    z-index: 1;
+}
+
+/* HEADER */
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 32px;
+    color: #F8FAFC;
+}
+
+header p {
+    color: #94A3B8;
+    margin-top: 8px;
+}
+
+/* WEATHER SCENE */
+
+.weather-scene {
+    position: relative;
+    height: 230px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #172B49, #263B59);
+    overflow: hidden;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #334B69;
+    box-shadow: 0 12px 35px #00000030;
+}
+
+.weather-icon {
+    font-size: 100px;
+    z-index: 2;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+/* SUN */
+
+.sun {
+    position: absolute;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #FBBF24;
+    box-shadow: 0 0 45px #FBBF2470;
+    top: 35px;
+    right: 22%;
+    animation: glow 3s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 25px #FBBF2470; }
+    to { box-shadow: 0 0 65px #FBBF24; }
+}
+
+/* CLOUDS */
+
+.cloud {
+    position: absolute;
+    font-size: 65px;
+    animation: moveCloud 12s linear infinite alternate;
+}
+
+.cloud.one {
+    top: 30px;
+    left: 10%;
+}
+
+.cloud.two {
+    bottom: 25px;
+    right: 10%;
+    animation-duration: 16s;
+}
+
+@keyframes moveCloud {
+    from { transform: translateX(-10px); }
+    to { transform: translateX(25px); }
+}
+
+/* RAIN IN WEATHER SCENE */
+
+.raindrop {
+    position: absolute;
+    top: -20px;
+    width: 3px;
+    height: 18px;
+    background: #7DD3FC;
+    border-radius: 5px;
+    animation: rainFall 1s linear infinite;
+}
+
+@keyframes rainFall {
+    to { transform: translateY(280px); }
+}
+
+/* RESULT CARD */
+
+.result-card {
+    background: rgba(21, 31, 50, 0.9);
+    border: 1px solid #293D59;
+    border-radius: 20px;
+    padding: 26px;
+    text-align: center;
+    margin-bottom: 25px;
+    box-shadow: 0 12px 35px #00000030;
+}
+
+.result-card h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.result-card p {
+    color: #94A3B8;
+    line-height: 1.6;
+}
+
+/* FORM CARD */
+
+.form-card {
+    background: rgba(21, 31, 50, 0.88);
+    border: 1px solid rgba(125, 211, 252, 0.15);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(15px);
+}
+
+.form-card h2 {
+    font-size: 23px;
+    color: #E0F2FE;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #94A3B8;
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+/* INPUT GRID */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+/* INDIVIDUAL INPUT CARDS */
+
+.field {
+    background: linear-gradient(
+        145deg,
+        rgba(30, 45, 69, 0.95),
+        rgba(17, 29, 48, 0.95)
+    );
+    border: 1px solid #293D59;
+    border-radius: 16px;
+    padding: 17px;
+    transition: all 0.3s ease;
+}
+
+.field:hover {
+    border-color: #38BDF8;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px #38BDF815;
+}
+
+.field:focus-within {
+    border-color: #38BDF8;
+    box-shadow: 0 0 0 3px #38BDF825,
+                0 8px 25px #38BDF815;
+}
+
+.field label {
+    display: block;
+    color: #E2E8F0;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* INPUT BOXES */
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 14px;
+    background: #0B1425;
+    border: 1px solid #34445F;
+    border-radius: 11px;
+    color: #F1F5F9;
+    outline: none;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.field input::placeholder {
+    color: #64748B;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: #38BDF8;
+    background: #101F35;
+}
+
+.field select option {
+    background: #151F32;
+    color: white;
+}
+
+.field small {
+    display: block;
+    color: #94A3B8;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* PREDICTION BUTTON */
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(110deg, #2563EB, #0EA5E9);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 7px 22px #2563EB35;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px #0EA5E955;
+}
+
+/* SAMPLE BUTTON */
+
+.sample-btn {
+    background: #1E293B;
+    border: 1px solid #475569;
+    color: #BAE6FD;
+    box-shadow: none;
+    margin-top: 12px;
+}
+
+.sample-btn:hover {
+    background: #263B59;
+    box-shadow: 0 8px 20px #38BDF815;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: #64748B;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+/* MOBILE */
+
+@media(max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-card {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    .weather-scene {
+        height: 190px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+</head>
+
+<body class="{% if result == 'Rain Tomorrow' %}rainy{% else %}sunny{% endif %}">
+
+<!-- FULL PAGE BACKGROUND -->
+
+<div class="weather-background" id="weatherBackground"></div>
+
+{% if result == 'Rain Tomorrow' %}
+<div class="lightning-flash"></div>
+{% endif %}
+
+<div class="container">
+
+<header>
+    <h1>🌦️ Rainfall Prediction</h1>
+    <p>Discover what tomorrow's weather might bring</p>
+</header>
+
+<!-- WEATHER ANIMATION BOX -->
+
+<div class="weather-scene">
+
+    {% if result == 'Rain Tomorrow' %}
+
+        <div class="cloud one">🌧️</div>
+        <div class="cloud two">☁️</div>
+        <div class="weather-icon">🌧️</div>
+
+    {% else %}
+
+        <div class="sun"></div>
+        <div class="cloud one">☁️</div>
+        <div class="cloud two">⛅</div>
+        <div class="weather-icon">🌤️</div>
+
+    {% endif %}
+
+</div>
+
+<!-- PREDICTION RESULT -->
+
+{% if result %}
+
+<div class="result-card">
+
+    {% if result == 'Rain Tomorrow' %}
+
+        <h2 style="color:#38BDF8;">
+            🌧️ Rain Expected Tomorrow
+        </h2>
+
+    {% else %}
+
+        <h2 style="color:#FBBF24;">
+            ☀️ No Rain Expected Tomorrow
+        </h2>
+
+    {% endif %}
+
+    <p>
+        Prediction confidence:
+        {{ "%.1f"|format(probability if result == 'Rain Tomorrow' else 100-probability) }}%
+    </p>
+
+    <p style="margin-top:10px;">
+        This is a machine-learning prediction, not a live weather forecast.
+    </p>
+
+</div>
+
+{% endif %}
+
+<!-- INPUT FORM -->
+
+<div class="form-card">
+
+    <h2>🌍 Weather Details</h2>
+
+    <p class="subtitle">
+        Enter today's weather information to predict tomorrow's rainfall.
+    </p>
+
+    <form method="POST">
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>📍 Location</label>
+                <input type="text" name="Location"
+                       placeholder="Example: Sydney" required>
+                <small>Enter a location from the Australian training dataset.</small>
+            </div>
+
+            <div class="field">
+                <label>🌡️ Minimum Temperature (°C)</label>
+                <input type="number" step="any" name="MinTemp"
+                       placeholder="Example: 18">
+                <small>Today's lowest temperature.</small>
+            </div>
+
+            <div class="field">
+                <label>🔥 Maximum Temperature (°C)</label>
+                <input type="number" step="any" name="MaxTemp"
+                       placeholder="Example: 28">
+                <small>Today's highest temperature.</small>
+            </div>
+
+            <div class="field">
+                <label>🌧️ Did it rain today?</label>
+                <select name="RainToday" required>
+                    <option value="">Select an option</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+                <small>Choose whether rainfall occurred today.</small>
+            </div>
+
+        </div>
+
+        <button type="submit">
+            🔮 Predict Tomorrow's Weather
+        </button>
+
+        <button type="button" class="sample-btn"
+                onclick="fillSample()">
+            ✨ Try Sample Values
+        </button>
+
+    </form>
+
+</div>
+
+<footer>
+    Rainfall Prediction Project | Machine Learning
+</footer>
+
+</div>
+
+<script>
+
+// SAMPLE VALUES
+
+function fillSample() {
+    document.querySelector('[name="Location"]').value = "Sydney";
+    document.querySelector('[name="MinTemp"]').value = 18;
+    document.querySelector('[name="MaxTemp"]').value = 27;
+    document.querySelector('[name="RainToday"]').value = "No";
+}
+
+// FULL PAGE WEATHER ANIMATION
+
+const background = document.getElementById("weatherBackground");
+
+const isRainy = {{ 'true' if result == 'Rain Tomorrow' else 'false' }};
+
+// FLOATING CLOUDS
+
+for (let i = 0; i < 5; i++) {
+
+    const cloud = document.createElement("div");
+
+    cloud.className = "background-cloud";
+    cloud.textContent = "☁️";
+    cloud.style.left = (i * 22) + "%";
+    cloud.style.top = (10 + Math.random() * 65) + "%";
+    cloud.style.animationDelay = (i * -4) + "s";
+
+    background.appendChild(cloud);
+}
+
+// SUN ON NO-RAIN PREDICTION
+
+if (!isRainy) {
+
+    const sun = document.createElement("div");
+
+    sun.className = "background-sun";
+
+    background.appendChild(sun);
+
+}
+
+// FULL SCREEN RAIN
+
+if (isRainy) {
+
+    for (let i = 0; i < 100; i++) {
+
+        const drop = document.createElement("div");
+
+        drop.className = "background-drop";
+        drop.style.left = Math.random() * 100 + "%";
+        drop.style.animationDuration =
+            (0.6 + Math.random()) + "s";
+        drop.style.animationDelay =
+            (-Math.random() * 3) + "s";
+
+        background.appendChild(drop);
+
+    }
+
+}
+
+// RAIN INSIDE WEATHER BOX
+
+if (isRainy) {
+
+    const scene = document.querySelector(".weather-scene");
+
+    for (let i = 0; i < 40; i++) {
+
+        const drop = document.createElement("div");
+
+        drop.className = "raindrop";
+        drop.style.left = Math.random() * 100 + "%";
+        drop.style.animationDelay =
+            (-Math.random() * 2) + "s";
+
+        scene.appendChild(drop);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
